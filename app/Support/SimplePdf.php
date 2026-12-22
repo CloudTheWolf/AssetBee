@@ -15,27 +15,14 @@ class SimplePdf
      */
     public function fromLines(array $lines, string $title = 'Report'): string
     {
-        $pages = [];
-        $current = [];
-        $lineCount = 0;
         $maxLinesPerPage = 46;
+        $wrappedLines = [];
 
         foreach ($lines as $line) {
-            foreach ($this->wrap($line, 95) as $wrappedLine) {
-                if ($lineCount >= $maxLinesPerPage) {
-                    $pages[] = $current;
-                    $current = [];
-                    $lineCount = 0;
-                }
-
-                $current[] = $wrappedLine;
-                $lineCount++;
-            }
+            array_push($wrappedLines, ...$this->wrap($line, 95));
         }
 
-        if ($current !== [] || $pages === []) {
-            $pages[] = $current;
-        }
+        $pages = $wrappedLines === [] ? [[]] : array_chunk($wrappedLines, $maxLinesPerPage);
 
         return $this->build($pages, $title);
     }
